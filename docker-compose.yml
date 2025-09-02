@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  finist-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: finist-ai-assistant
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+      - DATABASE_URL="file:./dev.db"
+    volumes:
+      - finist-models:/app/models
+      - finist-database:/app/db
+    restart: unless-stopped
+    networks:
+      - finist-network
+
+  # Опционально: база данных PostgreSQL для продакшена
+  # postgres:
+  #   image: postgres:15-alpine
+  #   container_name: finist-postgres
+  #   environment:
+  #     POSTGRES_DB: finist
+  #     POSTGRES_USER: finist
+  #     POSTGRES_PASSWORD: finist_password
+  #   volumes:
+  #     - finist-postgres-data:/var/lib/postgresql/data
+  #   ports:
+  #     - "5432:5432"
+  #   networks:
+  #     - finist-network
+
+volumes:
+  finist-models:
+    driver: local
+  finist-database:
+    driver: local
+  # finist-postgres-data:
+  #   driver: local
+
+networks:
+  finist-network:
+    driver: bridge
